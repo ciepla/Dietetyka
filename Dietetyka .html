@@ -1,0 +1,1972 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gra egzaminacyjna – Prawo Medyczne></title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg, #eef2ff, #f8fafc);
+        color: #172033;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: auto;
+        padding: 24px;
+      }
+      .header {ads
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0;
+      }
+      .pill {
+        background: #fff;
+        border: 1px solid #dbe3ef;
+        border-radius: 999px;
+        padding: 8px 12px;
+        color: #687386;
+        font-weight: 700;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #dbe3ef;
+        border-radius: 22px;
+        box-shadow: 0 14px 38px rgba(30, 41, 59, 0.1);
+        padding: 24px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 14px;
+        color: #687386;
+        font-weight: 700;
+      }
+      .progress {
+        height: 10px;
+        background: #e5e7eb;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 14px 0 22px;
+      }
+      .progress span {
+        display: block;
+        height: 100%;
+        background: #2563eb;
+        width: 0%;
+        transition: 0.25s;
+      }
+      .q {
+        font-size: 21px;
+        line-height: 1.38;
+        font-weight: 800;
+        margin: 8px 0 18px;
+      }
+      .answers {
+        display: grid;
+        gap: 12px;
+      }
+      .answer {
+        width: 100%;
+        text-align: left;
+        border: 2px solid #e5e7eb;
+        background: #fff;
+        border-radius: 15px;
+        padding: 14px 16px;
+        font-size: 17px;
+        line-height: 1.35;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .answer:hover {
+        border-color: #93c5fd;
+        background: #eff6ff;
+      }
+      .answer.correct {
+        border-color: #16a34a;
+        background: #dcfce7;
+      }
+      .answer.wrong {
+        border-color: #dc2626;
+        background: #fee2e2;
+      }
+      .answer:disabled {
+        cursor: default;
+      }
+      .feedback {
+        display: none;
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        font-weight: 800;
+      }
+      .feedback.ok {
+        display: block;
+        background: #dcfce7;
+        color: #166534;
+      }
+      .feedback.bad {
+        display: block;
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      button.ctrl {
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-weight: 800;
+        cursor: pointer;
+        background: #2563eb;
+        color: white;
+      }
+      button.ctrl.secondary {
+        background: #e5e7eb;
+        color: #111827;
+      }
+      button.ctrl:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .stat {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 12px;
+        text-align: center;
+      }
+      .stat b {
+        display: block;
+        font-size: 22px;
+      }
+      .small {
+        font-size: 13px;
+        color: #687386;
+        margin-top: 14px;
+      }
+      @media (max-width: 640px) {
+        .wrap {
+          padding: 14px;
+        }
+        .header {
+          display: block;
+        }
+        .q {
+          font-size: 18px;
+        }
+        .answer {
+          font-size: 15px;
+        }
+        .stats {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <h1>Gra egzaminacyjna – Prawo Medyczne</h1>
+        <div class="pill"><span id="totalCount"></span> pytań</div>
+      </div>
+      <div class="card">
+        <div class="topbar">
+          <div id="counter"></div>
+          <div id="scoreBox"></div>
+        </div>
+        <div class="progress"><span id="bar"></span></div>
+       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div class="q" id="question"></div>
+
+    <button class="ctrl secondary" id="favBtn">
+        ⭐
+    </button>
+</div>
+<div class="answers" id="answers"></div>
+        <div id="feedback" class="feedback"></div>
+        <div style="margin:15px 0;text-align:center;">
+    <input
+        type="number"
+        id="gotoQuestion"
+        min="1"
+        placeholder="Nr pytania"
+        style="width:100px;padding:8px;border-radius:8px;border:1px solid #ccc;">
+
+    <button class="ctrl" id="gotoBtn">
+        Przejdź
+    </button>
+</div>
+        <div class="controls">
+          <button class="ctrl secondary" id="prevBtn">Wstecz</button
+          ><button class="ctrl" id="nextBtn">Następne</button
+          ><button class="ctrl secondary" id="shuffleBtn">
+            Wymieszaj pytania</button
+          ><button class="ctrl secondary" id="restartBtn">Restart</button>
+          <button class="ctrl secondary" id="showFavBtn">
+    ⭐ Ucz się ulubionych
+</button>
+<button class="ctrl secondary" id="showAllBtn">
+📚 Wszystkie pytania
+</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="good">0</b>dobrze</div>
+          <div class="stat"><b id="bad">0</b>źle</div>
+          <div class="stat"><b id="percent">0%</b>wynik</div>
+        </div>
+        <div class="small">
+          Po kliknięciu odpowiedzi pojawi się komunikat, czy jest poprawna.
+          Poprawne odpowiedzi rozpoznano z żółtych zaznaczeń w PDF.
+        </div>
+      </div>
+    </div>
+    <script>
+    let originalQuestions = [
+  {
+    nr: 1,
+    orig: 1,
+    question: "Który mechanizm odpowiada za częste występowanie refluksu żołądkowo-przełykowego?",
+    answers: [
+      "Nadmierne wydzielanie śliny",
+      "Przyspieszona perystaltyka przełyku",
+      "Niedomykanie dolnego zwieracza przełyku",
+      "Przyspieszona perystaltyka jelit",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 2,
+    orig: 2,
+    question: "Dlaczego czekolada może nasilać objawy GERD?",
+    answers: [
+      "Zwiększa wydzielanie śliny",
+      "Hamuje perystaltykę jelit",
+      "Powoduje rozluźnienie dolnego zwieracza przełyku",
+      "Zwiększa objętość żołądka",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 3,
+    orig: 3,
+    question: "Który czynnik najbardziej zwiększa ryzyko refluksu u osób dorosłych?",
+    answers: [
+      "Niska masa ciała",
+      "Dieta bogatoresztkowa",
+      "Otyłość brzuszna",
+      "Niedobór wapnia",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 4,
+    orig: 4,
+    question: "Który składnik mineralny może przyczyniać się do zmniejszenia stężenia przeciwciał antyTPO u pacjentów z Hashimoto?",
+    answers: [
+      "Magnez",
+      "Wapń",
+      "Selen",
+      "Fosfor",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 5,
+    orig: 5,
+    question: "Dlaczego Pacjent nie powinien przyjmować preparatów wapnia jednocześnie z lewotyroksyną?",
+    answers: [
+      "Mogą zmniejszać wchłanianie leku",
+      "Zwiększa działanie TSH",
+      "Powodują nadczynność tarczycy",
+      "Zwiększa metabolizm leku",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 6,
+    orig: 6,
+    question: "Która z witamin najczęściej wymaga suplementacji u pacjentów z Hashimoto z powodu częstych niedoborów?",
+    answers: [
+      "Witamina K",
+      "Witamina D",
+      "Witamina C",
+      "Witamina B1",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 7,
+    orig: 7,
+    question: "Które warzywa spożywane w nadmiernych ilościach na surowo mogą wpływać niekorzystnie na funkcjonowanie tarczycy?",
+    answers: [
+      "Pomidory",
+      "Marchew",
+      "Ogórki",
+      "Warzywa krzyżowe",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 8,
+    orig: 8,
+    question: "Jakie zwiększenie podaży energii jest często zalecane w nadczynności tarczycy?",
+    answers: [
+      "5-10%",
+      "20-30%",
+      "40-50%",
+      "10-15%",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 9,
+    orig: 9,
+    question: "Głównym celem diety niskopurynowej jest:",
+    answers: [
+      "Zwiększenie wydalania wapnia",
+      "Zwiększenie stężenia glukozy we krwi",
+      "Zmniejszenie stężenia kwasu moczowego",
+      "Zwiększenie syntezy puryn endogennych",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 10,
+    orig: 10,
+    question: "Dlaczego głodówki są przeciwskazane w dnie moczanowej?",
+    answers: [
+      "Powodują niedobór białka",
+      "Zwiększają stężenie wapnia",
+      "Mogą nasilać hiperurykemię",
+      "Powodują hipercholesterolemię",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 11,
+    orig: 11,
+    question: "Który lek jest stosowany w przewlekłym leczeniu hiperurykemii?",
+    answers: [
+      "Omeprazol",
+      "Metformina",
+      "Allopurynol",
+      "Lewotyroksyna",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 12,
+    orig: 12,
+    question: "Jaki wpływ na przebieg dny moczanowej ma nabiał niskotłuszczowy?",
+    answers: [
+      "Zwiększenie stężenia puryn",
+      "Nasila stan zapalny",
+      "Zwiększa wydalanie kwasu moczowego",
+      "Nie ma wpływu na przebieg choroby",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 13,
+    orig: 13,
+    question: "Który hormon wzrostowy jest szczególnie związany z nasileniem zmian trądzikowych?",
+    answers: [
+      "TSH",
+      "IGF-1",
+      "ACTH",
+      "ADH",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 14,
+    orig: 14,
+    question: "Dieta o wysokim indeksie glikemicznym może nasilać trądzik poprzez:",
+    answers: [
+      "Hamowanie syntezy sebum",
+      "Zmniejszenie stężenia insuliny",
+      "Zwiększenie stężenia insuliny i IGF-1",
+      "Zwiększenie produkcji kolagenu",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 15,
+    orig: 15,
+    question: "Który mikroskładnik bierze udział w regulacji wydzielania sebum?",
+    answers: [
+      "Wapń",
+      "Potas",
+      "Sód",
+      "Cynk",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 16,
+    orig: 16,
+    question: "Który drobnoustrój jest najczęściej związany z rozwojem choroby wrzodowej?",
+    answers: [
+      "Candida albicans",
+      "Escherichia coli",
+      "Helicobacter pylori",
+      "Staphylococcus aureus",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 17,
+    orig: 17,
+    question: "Choroba wrzodowa rozwija się przede wszystkim na skutek zaburzenia równowagi między:",
+    answers: [
+      "Tłuszczami i białkami",
+      "Czynnikami agresji i ochronny śluzówki",
+      "Insulina i glukagonem",
+      "Wapniem i fosforem",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 18,
+    orig: 18,
+    question: "Który marker laboratoryjny może ulec obniżeniu pod wpływem diety przeciwzapalnej?",
+    answers: [
+      "Bilirubina",
+      "CRP",
+      "Kreatynina",
+      "Albumina",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 19,
+    orig: 19,
+    question: "Jak nazywa się krótkołańcuchowy kwas tłuszczowy (SCFA) powstający z fermentacji błonnika przez mikrobiotę jelitową?",
+    answers: [
+      "Aceton",
+      "Mocznik",
+      "Cholesterol",
+      "Maślan",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 20,
+    orig: 20,
+    question: "Która grupa związków obecna m.in. w soi i siemieniu lnianym może łagodzić objawy menopauzy?",
+    answers: [
+      "Karotenoidy",
+      "Fitoestrogeny",
+      "Flawonoidy",
+      "Puryny",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 21,
+    orig: 21,
+    question: "Dieta łatwostrawna stanowi modyfikację:",
+    answers: [
+      "Diety ketogenicznej",
+      "Diety DASH",
+      "Diety podstawowej",
+      "Diety wegańskiej",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 22,
+    orig: 22,
+    question: "Która technika kulinarna jest zalecana w diecie łatwostrawnej?",
+    answers: [
+      "Smażenie na głębokim tłuszczu",
+      "Gotowanie na parze",
+      "Duszenie z mocnym obsmażaniem",
+      "Grillowanie z dodatkiem tłuszczu",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 23,
+    orig: 23,
+    question: "Która grupa warzyw jest przeciwwskazana w diecie łatwostrawnej ze względu na własności wzdymające?",
+    answers: [
+      "Dyniowate",
+      "Psiankowate",
+      "Korzeniowe",
+      "Kapustne",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 24,
+    orig: 24,
+    question: "Dieta łatwostrawna z ograniczeniem tłuszczu znajduje zastosowanie miedzy innymi u pacjentów z:",
+    answers: [
+      "Trądzikiem pospolitym",
+      "Nadczynnością tarczycy",
+      "Menopauzą",
+      "Przewlekłym zapaleniem trzustki",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 25,
+    orig: 25,
+    question: "Który produkt należy wyeliminować w diecie łatwostrawnej z ograniczeniem tłuszczu ze względu na wysoką zawartość cholesterolu?",
+    answers: [
+      "Podroby",
+      "Ryż biały",
+      "Kefir naturalny",
+      "Marchew gotowana",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 26,
+    orig: 26,
+    question: "Który efekt działania EPA i DHA może bezpośrednio przyczyniać się do zmniejszenia ryzyka miażdżycy?",
+    answers: [
+      "Zwiększenie stężenia LDL",
+      "Wzrost agregacji płytek",
+      "Poprawa funkcji śródbłonka naczyniowego",
+      "Zwiększenie ciśnienia tętniczego",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 27,
+    orig: 27,
+    question: "Który parametr lipidowy jest szczególnie redukowany pod wpływem kwasów omega-3?",
+    answers: [
+      "HDL",
+      "Cholesterol całkowity",
+      "Lipoproteina A",
+      "Triglicerydy",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 28,
+    orig: 28,
+    question: "Najważniejszym czynnikiem warunkującym skuteczność EPA i DHA jest:",
+    answers: [
+      "Dawka",
+      "Wiek pacjenta",
+      "Masa ciała",
+      "Pora przyjmowania",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 29,
+    orig: 29,
+    question: "Minimalna skuteczna dawka profilaktyczna EPA+DHA wynosi:",
+    answers: [
+      "250 mg/dobę",
+      "500 mg/dobę",
+      "752 mg/dobę",
+      "1 g/dobę",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 30,
+    orig: 30,
+    question: "Jaka dawka EPA+DHA jest stosowana w walce z chorobą?",
+    answers: [
+      "0,5-1 g/dobę",
+      "1-2,5 g/dobę",
+      "3-6 g/dobę",
+      "10-20 g/dobę",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 31,
+    orig: 31,
+    question: "Które działania kwasów omega-3 wpływa korzystnie na stabilizację rytmu serca?",
+    answers: [
+      "Hipoglikemiczne",
+      "Hipolipemiczne",
+      "Antyarytmiczne",
+      "Immunosupresyjne",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 32,
+    orig: 32,
+    question: "Który marker stanu zapalnego może ulegać obniżeniu pod wpływem suplementacji kwasami omega-3?",
+    answers: [
+      "Bilirubina",
+      "Kreatynina",
+      "hs-CRP",
+      "Albumina",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 33,
+    orig: 33,
+    question: "Który mechanizm odpowiada za przeciwzapalne działanie EPA i DHA?",
+    answers: [
+      "Nasilenie produkcji cytokin prozapalnych",
+      "Zwiększenie syntezy cholesterolu",
+      "Ograniczenie procesów zapalnych i produkcji mediatorów zapalenia",
+      "Zwiększenie agregacji płytek",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 34,
+    orig: 34,
+    question: "Który układ organizmu odnosi największe korzyści ze spożycia EPA i DHA według przedstawionych badań?",
+    answers: [
+      "Moczowy",
+      "Sercowo-Naczyniowy",
+      "Pokarmowy",
+      "Kostny",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 35,
+    orig: 35,
+    question: "Który efekt działania omega-3 uznawany jest za przeciwzakrzepowy?",
+    answers: [
+      "Wzrost lepkości krwi",
+      "Zwiększenie liczby płytek krwi",
+      "Ograniczenie agregacji płytek krwi",
+      "Wzrost stężenia fibrynogenu",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 36,
+    orig: 36,
+    question: "Paradoks eskimoski odnosi się do:",
+    answers: [
+      "Niskiej częstości chorób serca mimo wysokiego spożycia tłuszczu",
+      "Niskiego HDL mimo spożycia ryb",
+      "Wysokiej śmiertelności mimo zdrowej diety",
+      "Niskiego spożycia tłuszczów przy wysokim HDL",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 37,
+    orig: 37,
+    question: "Za główną przyczynę paradoksu eskimoskiego uważa się:",
+    answers: [
+      "Duże spożycie błonnika",
+      "Małe spożycie cholesterolu",
+      "Dietę wegetariańską",
+      "Wysokie spożycie kwasów omega-3",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 38,
+    orig: 38,
+    question: "Która frakcja lipidowa występowała w wyższym stężeniu u Inuitów?",
+    answers: [
+      "LDL",
+      "Cholesterol całkowity",
+      "HDL",
+      "Trójglicerydy",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 39,
+    orig: 39,
+    question: "Które kwasy tłuszczowe omega-3 pochodzenia morskiego mają największe znaczenie biologiczne?",
+    answers: [
+      "ALA i LA",
+      "EPA i DHA",
+      "GLA i AA",
+      "CLA i LA",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 40,
+    orig: 40,
+    question: "Który kwas tłuszczowy omega-3 jest prekursorem EPA i DHA?",
+    answers: [
+      "Kwas arachidonowy",
+      "Kwas linolowy",
+      "Kwas alfa-linolenowy (ALA)",
+      "Kwas oleinowy",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 41,
+    orig: 41,
+    question: "ALA jest kwasem tłuszczowym pochodzenia?",
+    answers: [
+      "Zwierzęcego",
+      "Morskiego",
+      "Roślinnego",
+      "Bakteryjnego",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 42,
+    orig: 42,
+    question: "Który produkt jest szczególnie bogaty w ALA?",
+    answers: [
+      "Makrela",
+      "Siemię lniane",
+      "Śledź",
+      "Tuńczyk",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 43,
+    orig: 43,
+    question: "Konwersja ALA do EPA i DHA u człowieka jest:",
+    answers: [
+      "Bardzo wysoka (>85%)",
+      "Wysoka (40-50%)",
+      "Umiarkowana ( 25-30%)",
+      "Niska (4-10%)",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 44,
+    orig: 44,
+    question: "Dlaczego kwasy omega-3 zalicza się do NNKT?",
+    answers: [
+      "Są produkowane przez mikrobiotę jelitową",
+      "Powstają z cholesterolu",
+      "Organizm nie syntezuje ich w wystarczających ilościach",
+      "Powstają wyłącznie w wątrobie",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 45,
+    orig: 45,
+    question: "Odpowiednia podaż omega-3 w ciąży może wpływać na dziecko poprzez:",
+    answers: [
+      "Zmniejszenie masy urodzeniowej",
+      "Opóźnienie rozwoju układu nerwowego",
+      "Wspieranie rozwoju narządu wzroku",
+      "Korzystny wpływ na rozwój funkcji poznawczych",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 46,
+    orig: 46,
+    question: "Który produkt należy ograniczyć u pacjentów z Hashimoto ze względu na zawartość tłuszczów trans?",
+    answers: [
+      "Łosoś",
+      "Oliwa z oliwek",
+      "Awokado",
+      "Baton czekoladowy",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 47,
+    orig: 47,
+    question: "Który składnik diety przeciwzapalnej stanowi bogate źródło polifenoli?",
+    answers: [
+      "Smalec",
+      "Frytki",
+      "Oliwa z oliwek",
+      "Margaryna",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 48,
+    orig: 48,
+    question: "Który czynnik stylu życia może nasilać objawy menopauzy poprzez zaburzenie snu i zwiększenie uderzeń gorąca?",
+    answers: [
+      "Alkohol",
+      "Spożywanie warzyw",
+      "Produkty pełnoziarniste",
+      "Nabiał fermentowany",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 49,
+    orig: 49,
+    question: "Który produkt jest zalecany jako źródło kwasów omega-3 w diecie przeciwzapalnej?",
+    answers: [
+      "Boczek",
+      "Parówki",
+      "Mortadela",
+      "Łosoś",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 50,
+    orig: 50,
+    question: "Który efekt działania kwasów omega-3 uznawany jest za kardioprotekcyjny?",
+    answers: [
+      "Zwiększenie stężenia trójglicerydów",
+      "Zwiększenie ciśnienia tętniczego",
+      "Działanie antyarytmiczne",
+      "Działanie przeciwzakrzepowe",
+    ],
+    correct: 2,
+    page: 1,
+  },
+
+  {
+    nr: 51,
+    orig: 51,
+    question: "Który z poniższych produktów jest źródłem pełnowartościowego białka?",
+    answers: [
+      "Groch",
+      "Jajo",
+      "Soczewica",
+      "Migdały",
+      "Kasza gryczana",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 52,
+    orig: 52,
+    question: "Który produkt dostarcza białka niepełnowartościowego?",
+    answers: [
+      "Jajko",
+      "Pierś z kurczaka",
+      "Fasola",
+      "Łosoś",
+      "Chude mleko",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 53,
+    orig: 53,
+    question: "Którego enzymu brakuje przy nietolerancji laktozy?",
+    answers: [
+      "Peptydy",
+      "Galaktozydazy",
+      "Glukozydazy",
+      "Laktazy",
+      "Sacharazy",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 54,
+    orig: 54,
+    question: "Głównym źródłem błonnika pokarmowego w diecie są:",
+    answers: [
+      "Owoce",
+      "Chude mięso",
+      "Oleje roślinne",
+      "Warzywa i produkty zbożowe pełnoziarniste",
+      "Masło",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 55,
+    orig: 55,
+    question: "Przy nietolerancji glutenu należy unikać:",
+    answers: [
+      "Ryżu",
+      "Kaszy jaglanej",
+      "Pieczywa pszennego",
+      "Kukurydzy",
+      "Gryki",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 56,
+    orig: 56,
+    question: "Które tłuszcze są szczególnie szkodliwe i należy je eliminować?",
+    answers: [
+      "Tłuszcze nienasycone",
+      "Tłuszcze trans",
+      "Kwasy omega-3",
+      "Kwasy omega-6",
+      "Tłuszcze jednonienasycone",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 57,
+    orig: 57,
+    question: "Który produkt jest źródłem tłuszczów trans?",
+    answers: [
+      "Olej rzepakowy",
+      "Orzechy włoskie",
+      "Margaryny twarde",
+      "Oliwa z oliwek",
+      "Masło klarowane",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 58,
+    orig: 58,
+    question: "W diecie podstawowej preferowane są tłuszcze:",
+    answers: [
+      "Tłuszcze trans",
+      "Roślinne, np. olej kokosowy",
+      "Tłuszcze nasycone",
+      "Smalec",
+      "Nienasycone",
+    ],
+    correct: 4,
+    page: 1,
+  },
+  {
+    nr: 59,
+    orig: 59,
+    question: "Jaki rodzaj pieczywa jest rekomendowany w diecie podstawowej?",
+    answers: [
+      "Pełnoziarniste",
+      "Pszenne",
+      "Pszenne i mieszane",
+      "Na zakwasie",
+      "Czerstwe",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 60,
+    orig: 60,
+    question: "Dla kogo przeznaczona jest dieta łatwostrawna z ograniczeniem tłuszczu?",
+    answers: [
+      "W ostrym i przewlekłym zapaleniu trzustki",
+      "W zapaleniu pęcherzyka żółciowego i dróg żółciowych",
+      "W stanach rekonwalescencji po zabiegach operacyjnych",
+      "Wszystkie powyższe",
+      "Żadna z powyższych",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 61,
+    orig: 61,
+    question: "Dieta podstawowa stosowana jest dla osób:",
+    answers: [
+      "Z chorobami układu pokarmowego",
+      "W ciąży i laktacji",
+      "Niewymagających specjalnych modyfikacji dietetycznych",
+      "Z cukrzycą typu 2",
+      "Z chorobą wrzodową",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 62,
+    orig: 62,
+    question: "Zalecana ilość wody na dobę dla osoby dorosłej wynosi:",
+    answers: [
+      "20 ml/kg m.c.",
+      "30 ml/kg m.c.",
+      "40 ml/kg m.c.",
+      "50 ml/kg m.c.",
+      "60 ml/kg m.c.",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 63,
+    orig: 63,
+    question: "Która dieta jest wskazana po zabiegach chirurgicznych i w czasie rekonwalescencji?",
+    answers: [
+      "Dieta podstawowa",
+      "Dieta niskowęglowodanowa",
+      "Dieta ketogeniczna",
+      "Dieta wysokobiałkowa",
+      "Dieta łatwostrawna",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 64,
+    orig: 64,
+    question: "W diecie łatwostrawnej produkty bogate w błonnik:",
+    answers: [
+      "Są zalecane w dużych ilościach",
+      "Powinny być wyeliminowane lub ograniczone",
+      "Zastępują tłuszcze zwierzęce",
+      "Są modyfikowane przez dodatek cukru prostego",
+      "Zwiększają wydzielanie soku żołądkowego",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 65,
+    orig: 65,
+    question: "Dieta łatwostrawna jest zalecana w przypadku:",
+    answers: [
+      "Przewlekłego zapalenia trzustki",
+      "Choroby Leśniowskiego-Crohna",
+      "Wrzodowej choroby żołądka i dwunastnicy",
+      "Wszystkie powyższe",
+      "Żadna z powyższych",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 66,
+    orig: 66,
+    question: "W diecie podstawowej minimalna ilość warzyw i owoców to:",
+    answers: [
+      "100 g/dzień",
+      "200 g/dzień",
+      "300 g/dzień",
+      "400 g/dzień",
+      "500 g/dzień",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 67,
+    orig: 67,
+    question: "Które z poniższych stwierdzeń najlepiej definiuje probiotyki?",
+    answers: [
+      "Żywność zawierająca błonnik pokarmowy i bakterie",
+      "Żywe mikroorganizmy, które podawane w odpowiednich ilościach wywierają korzystny wpływ na zdrowie gospodarza",
+      "Substancje chemiczne stosowane do konserwacji żywności",
+      "Enzymy i bakterie różnych szczepów wspomagające trawienie",
+      "Kwasy tłuszczowe powstające w fermentacji",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 68,
+    orig: 68,
+    question: "Który z wymienionych składników pokarmowych ma największą gęstość energetyczną?",
+    answers: [
+      "Białka",
+      "Witaminy",
+      "Tłuszcze",
+      "Węglowodany",
+      "Błonnik",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 69,
+    orig: 69,
+    question: "Wzorcową albuminą przyjętą przez ekspertów FAO/WHO jak najbardziej wartościową jest:",
+    answers: [
+      "albumina zawarta w mięsie drobiowym",
+      "albumina zawarta w nabiale",
+      "albumina jaja kurzego",
+      "albumina zawarta w mięsie ryb morskich",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 70,
+    orig: 70,
+    question: "Właściwe wykorzystywanie białek jako materiał budulcowy zależne jest od:",
+    answers: [
+      "dostarczenia odpowiedniej ilości witamin",
+      "dostarczenia odpowiedniej ilości energii",
+      "dostarczenia odpowiedniej ilości płynów",
+      "białka wykorzystywane są przez organizm zawsze jako materiał budulcowy",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 71,
+    orig: 71,
+    question: "Prawidłowo skomponowany jadłospis zdrowego człowieka zawiera białka w ilości:",
+    answers: [
+      "10% z dobowego zapotrzebowania kalorycznego",
+      "15–20% z dobowego zapotrzebowania kalorycznego",
+      "50% z dobowego zapotrzebowania kalorycznego",
+      "25–30% z dobowego zapotrzebowania kalorycznego",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 72,
+    orig: 72,
+    question: "W przypadku chorego zagrożonego niedożywieniem diagnozowanie należy rozpocząć od:",
+    answers: [
+      "analizy wartości morfologii krwi obwodowej",
+      "oznaczenia wartości BMI, WHR",
+      "kontroli wartości stężenia albumin i prealbumin w surowicy krwi",
+      "przetoczenia osocza bogatopłytkowego",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 73,
+    orig: 73,
+    question: "Najbardziej oczekiwanym efektem przy odpowiednio dobranej i właściwie stosowanej diecie redukcyjnej jest:",
+    answers: [
+      "spadek masy ciała średnio o 1 kg tygodniowo",
+      "spadek masy ciała o co najmniej 4 kg tygodniowo",
+      "im wyższy spadek masy ciała tym lepszy efekt",
+      "spadek masy ciała o ok. 2 kg dziennie",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 74,
+    orig: 74,
+    question: "Regularne spożycie błonnika pozwala osiągnąć poniższe efekty z wyjątkiem:",
+    answers: [
+      "daje uczucie sytości",
+      "zapobiega hipoglikemii",
+      "obniża poziom cholesterolu we krwi",
+      "zapobiega zaparciom",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 75,
+    orig: 75,
+    question: "Zalecenia dotyczące podawania produktów obfitujących w błonnik w diecie lekkostrawnej obejmują:",
+    answers: [
+      "podawanie błonnika przede wszystkim w postaci surowej, bez obróbki termicznej",
+      "obgotowanie i przetarcie przez sito lub zmiksowanie",
+      "podsmażanie na patelni z niewielką ilością tłuszczu",
+      "żadne z powyższych",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 76,
+    orig: 76,
+    question: "Uwagi technologiczne zalecane w diecie lekkostrawnej obejmują poniższe zasady z wyjątkiem:",
+    answers: [
+      "świeże, codzienne przygotowywanie potrawy",
+      "przygotowanie na parze, gotowanie w łaźni wodnej",
+      "kilkakrotne obgotowywanie produktów",
+      "pieczenie w folii",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 77,
+    orig: 77,
+    question: "Podczas leczenia biegunek ważne jest, aby pokarmy podawane były:",
+    answers: [
+      "ciepłe, gorące",
+      "tylko wystudzone i zimne",
+      "kwaśne, mocno posolone",
+      "ostre",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 78,
+    orig: 78,
+    question: "Leczenie zaparć spastycznych obejmuje:",
+    answers: [
+      "podawanie błonnika w postaci niedrażniącej",
+      "zaleca się podawanie produktów fermentujących",
+      "korzystnie działa podawanie tłuszczów na czczo",
+      "wszystkie z wymienionych",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 79,
+    orig: 79,
+    question: "Aby chronić błonę śluzową żołądka przed przekrwieniem ważne jest by:",
+    answers: [
+      "podawać choremu tylko zimne, mocno wystudzone potrawy",
+      "temperatura posiłków powinna być umiarkowana ani zbyt gorąca ani zbyt zimna",
+      "podawać tylko gorące potrawy",
+      "temperatura nie ma znaczenia",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 80,
+    orig: 80,
+    question: "W przewlekłym zapaleniu wątroby, przewlekłym zapaleniu trzustki znacznemu ograniczeniu powinno ulec:",
+    answers: [
+      "spożycie produktów tłuszczowych",
+      "spożycie produktów białkowych",
+      "spożycie węglowodanów",
+      "spożycie pokarmów obfitujących w witaminę C",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 81,
+    orig: 81,
+    question: "Aby zapobiec występowaniu objawów dyspeptycznych (uczucie pełności), powinno się:",
+    answers: [
+      "ograniczyć do zera spożycie błonnika",
+      "podawać potrawy ciepłe, mocno rozdrobnione",
+      "podawać posiłki jak najrzadziej, najlepiej 2 razy na dobę",
+      "podawać posiłki w małych ilościach, a często 5–7 razy na dobę",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 82,
+    orig: 82,
+    question: "Do potraw pobudzających wydzielanie soku żołądkowego należą:",
+    answers: [
+      "jajka, mleko i jego przetwory",
+      "oliwa z oliwek, masło",
+      "rozcieńczone soki owocowe, warzywne",
+      "produkty marynowane, wędzone",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 83,
+    orig: 83,
+    question: "W leczeniu nadciśnienia złośliwego dobre rezultaty można osiągnąć poprzez zastosowanie:",
+    answers: [
+      "diety wysokobiałkowej",
+      "wprowadzania albuminy jaja kurzego do każdego posiłku",
+      "zastosowania diet specjalnych (ryżowej, ziemniaczanej, owocowo-mlecznej)",
+      "głodówki",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 84,
+    orig: 84,
+    question: "Jeśli chory z cukrzycą insulinozależną zjadł jabłko zawierające 19 g węglowodanów, to spożył:",
+    answers: [
+      "2,3 WW",
+      "1,8 WW",
+      "1,5 WW",
+      "1,9 WW",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 85,
+    orig: 85,
+    question: "Jeśli 200 g łososia wędzonego zawiera 144 kcal z białka i 77 g z tłuszczu, to ile WBT zawiera posiłek?",
+    answers: [
+      "1,5 WBT",
+      "2,2 WBT",
+      "221 WBT",
+      "144 WBT",
+    ],
+    correct: 0, // UWAGA: w oryginalnym pliku nie zaznaczono poprawnej odpowiedzi dla tego pytania (nr 35)
+    page: 1,
+  },
+  {
+    nr: 86,
+    orig: 86,
+    question: "Dieta niskobiałkowa ma zastosowanie:",
+    answers: [
+      "u chorych nowotworowych, z tendencjami do kwasicy",
+      "u chorych z przewlekłą chorobą nerek w stadium I–IV i wątroby",
+      "u chorych z ostrym zapaleniem trzustki",
+      "u chorych z urazami wielonarządowymi",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 87,
+    orig: 87,
+    question: "Do węglowodanów o niskim indeksie glikemicznym należą poniższe produkty z wyjątkiem:",
+    answers: [
+      "mocno wygotowane warzywa",
+      "ziemniaki, rośliny strączkowe",
+      "makaron pełnoziarnisty, kasze",
+      "pieczywo żytnie",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 88,
+    orig: 88,
+    question: "W sytuacji przygotowania posiłku dla osoby z chorobą nowotworową, aby zniwelować nudności, pomocne może się okazać:",
+    answers: [
+      "podanie potrawy chłodnej",
+      "podanie potrawy zmiksowanej",
+      "podawanie posiłków co 2 godziny",
+      "podawanie potraw gorzkich",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 89,
+    orig: 89,
+    question: "Wybierz, które zdanie jest prawdziwe.",
+    answers: [
+      "Wit. E jest odpowiedzialna za rozwój i mineralizację tkanki kostnej",
+      "Wit. K ma działanie przeciwkrwotoczne",
+      "Wit. D3 pełni rolę biologicznego przeciwutleniacza",
+      "Wszystkie odpowiedzi",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 90,
+    orig: 90,
+    question: "Które z witamin zaliczysz do antyutleniaczy:",
+    answers: [
+      "Wit. A, witaminy z grupy B",
+      "Wit. C, Wit. E",
+      "Wit. B2, Wit. C",
+      "Wit. D3, Wit. A",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 91,
+    orig: 91,
+    question: "Źródłami wit. C są:",
+    answers: [
+      "jaja, masło, mleko, mięso",
+      "cytrusy, jagody, papryka, pietruszka",
+      "olej słonecznikowy, margaryny",
+      "ryby, mięso kurczaka, wołowina",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 92,
+    orig: 92,
+    question: "Niedobór wit. B12 powoduje:",
+    answers: [
+      "niedokrwistość złośliwą",
+      "stany lękowe, depresje, omamy",
+      "bóle mięśniowo-stawowe",
+      "krzywicę",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 93,
+    orig: 93,
+    question: "Który pierwiastek jest składnikiem hormonów tarczycy:",
+    answers: [
+      "fosfor",
+      "żelazo",
+      "jod",
+      "miedź",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 94,
+    orig: 94,
+    question: "Jaki pierwiastek jest składnikiem barwnika krwi – hemoglobiny:",
+    answers: [
+      "wapń",
+      "sód",
+      "żelazo",
+      "potas",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 95,
+    orig: 95,
+    question: "Które z pierwiastków mają znaczący wpływ na budowę kośćca:",
+    answers: [
+      "fosfor",
+      "wapń",
+      "fluor",
+      "wszystkie wymienione",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 96,
+    orig: 96,
+    question: "Do witamin rozpuszczalnych w tłuszczach zaliczamy:",
+    answers: [
+      "witaminy z grupy B, Wit. C, Wit. P",
+      "Wit. A, witaminy z grupy B, Wit. E",
+      "Wit. A, witaminy z grupy B, Wit. C",
+      "Wit. A, Wit. E, Wit. K",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 97,
+    orig: 97,
+    question: "Której z witamin przemiana odbywa się pod wpływem promieni ultrafioletowych:",
+    answers: [
+      "Wit. A",
+      "witaminy z grupy B",
+      "Wit. C",
+      "Wit. D3",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 98,
+    orig: 98,
+    question: "Do składników regulujących pracę organizmu zaliczamy:",
+    answers: [
+      "węglowodany",
+      "białka",
+      "tłuszcze",
+      "witaminy, minerały",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 99,
+    orig: 99,
+    question: "Białka są zbudowane z aminokwasów. Ile aminokwasów jest niezbędnych żeby organizm mógł właściwie funkcjonować?",
+    answers: [
+      "20",
+      "21",
+      "22",
+      "23",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 100,
+    orig: 100,
+    question: "Aminokwasy egzogenne to:",
+    answers: [
+      "nie syntetyzowane w ustroju człowieka, dostarczane z pożywieniem z zewnątrz",
+      "syntetyzowane w organizmie człowieka",
+      "pochodzące tylko z produktów roślinnych",
+      "pochodzące tylko z produktów zwierzęcych",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 101,
+    orig: 101,
+    question: "Które zdanie jest prawdziwe:",
+    answers: [
+      "źródłem białka są jaja, rośliny strączkowe, mleko i mięso",
+      "białka pełnowartościowe zawierają wszystkie niezbędne aminokwasy",
+      "zapotrzebowanie na białko uzależnione jest od wieku i stanu zdrowia",
+      "wszystkie prawidłowe",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 102,
+    orig: 102,
+    question: "Nadmierne spożywanie cukrów prostych powoduje:",
+    answers: [
+      "białaczkę",
+      "szkorbut",
+      "zagrożenie chorobą wieńcową, miażdżycą",
+      "nadczynność tarczycy",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 103,
+    orig: 103,
+    question: "Do źródeł węglowodanów zaliczamy:",
+    answers: [
+      "mleko i jego przetwory",
+      "produkty zbożowe, warzywa i owoce",
+      "wołowinę, cielęcinę",
+      "ryby, drób",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 104,
+    orig: 104,
+    question: "Górna norma cholesterolu powinna wynosić:",
+    answers: [
+      "poniżej 250 mg/dl",
+      "poniżej 200 mg/dl",
+      "poniżej 150 mg/dl",
+      "poniżej 100 mg/dl",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 105,
+    orig: 105,
+    question: "Jakie zalecenia dasz pacjentowi z chorobą wrzodową:",
+    answers: [
+      "spożywanie pokarmów z dużą zawartością błonnika",
+      "spożywanie napojów gazowanych",
+      "spożywanie posiłków objętościowo małych 5–6 razy dziennie",
+      "należy spożywać pokarmy wędzone, pieczone i produkty pobudzające wydzielanie kwasów tłuszczowych",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 106,
+    orig: 106,
+    question: "Dieta Kempnera to dieta:",
+    answers: [
+      "ryżowo-owocowa",
+      "mleczna",
+      "owocowa",
+      "dieta lekkostrawna z większą dawką błonnika",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 107,
+    orig: 107,
+    question: "Które z kwasów tłuszczowych przyczyniają się do rozwoju miażdżycy:",
+    answers: [
+      "nasycone kwasy tłuszczowe",
+      "jednonienasycone kwasy tłuszczowe",
+      "niezbędne nienasycone kwasy tłuszczowe (NNKT)",
+      "wszystkie prawidłowe",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 108,
+    orig: 108,
+    question: "Które z czynników sprzyjają powstaniu wolnych rodników:",
+    answers: [
+      "uprawianie sportu",
+      "bezsenność",
+      "utrzymanie prawidłowej wagi ciała",
+      "stresy, nikotyna, alkohol",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 109,
+    orig: 109,
+    question: "W reakcję z jakim pierwiastkiem wchodzą kwasy tłuszczowe tworząc wolne rodniki:",
+    answers: [
+      "z azotem",
+      "z tlenem",
+      "z fosforem",
+      "z magnezem",
+    ],
+    correct: 1,
+    page: 1,
+  },
+  {
+    nr: 110,
+    orig: 110,
+    question: "Które z poniższych zdań są prawidłowe:",
+    answers: [
+      "siara to mleko matki wydzielane przez pierwsze dni po porodzie",
+      "mleko przejściowe to mleko modyfikowane sztucznie wytwarzane",
+      "mleko dojrzałe ma najniższą kaloryczność",
+      "matka powinna zacząć karmienie piersią po dwóch dniach od porodu",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 111,
+    orig: 111,
+    question: "Jakie zalecenia dasz matce chcącej karmić naturalnie:",
+    answers: [
+      "pierś przystawiaj dziecku tylko 5 razy dziennie",
+      "nie opróżniaj piersi do końca",
+      "zaczerwieniona i boląca pierś to normalne przy karmieniu piersią",
+      "należy karmić dziecko na każde żądanie",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 112,
+    orig: 112,
+    question: "Czego nie dostarczy dziecku pokarm sztuczny, a co posiada mleko matki:",
+    answers: [
+      "odpowiedniej dawki witamin",
+      "odpowiedniej dawki mikroelementów",
+      "odpowiedniej dawki immunoglobulin",
+      "odpowiedniej dawki węglowodanów",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 113,
+    orig: 113,
+    question: "Kobieta karmiąca naturalnie w pierwszych miesiącach życia powinna dostarczać dziecku dodatkowo:",
+    answers: [
+      "witaminę A",
+      "witaminę B6",
+      "witaminę D3",
+      "witaminę E",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 114,
+    orig: 114,
+    question: "W żywieniu sztucznym niemowląt mleko następne przeznaczone od 5. miesiąca życia oznaczamy cyfrą:",
+    answers: [
+      "0",
+      "1",
+      "2",
+      "3",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 115,
+    orig: 115,
+    question: "W jakim wieku w karmieniu niemowląt wprowadzamy pokarmy takie jak truskawki, cytrusy, poziomki, ryby:",
+    answers: [
+      "5. miesiąc",
+      "9. miesiąc",
+      "10. miesiąc",
+      "powyżej 12. miesiąca",
+    ],
+    correct: 3,
+    page: 1,
+  },
+  {
+    nr: 116,
+    orig: 116,
+    question: "Dietę bezresztkową zaleciłbyś:",
+    answers: [
+      "pacjentom z chorobami wątroby",
+      "pacjentom z chorobami nerek",
+      "pacjentom z chorobami żołądka i jelit",
+      "pacjentom z chorobami płuc",
+    ],
+    correct: 2,
+    page: 1,
+  },
+  {
+    nr: 117,
+    orig: 117,
+    question: "Jeden gram białka zawiera:",
+    answers: [
+      "4 kcal",
+      "8 kcal",
+      "5 kcal",
+      "9 kcal",
+    ],
+    correct: 0,
+    page: 1,
+  },
+  {
+    nr: 118,
+    orig: 118,
+    question: "Całkowita przemiana materii to:",
+    answers: [
+      "podstawowa przemiana materii",
+      "ponadpodstawowa przemiana materii",
+      "suma podstawowej i ponadpodstawowej przemiany materii",
+      "iloczyn podstawowej i ponadpodstawowej przemiany materii",
+    ],
+    correct: 2,
+    page: 1,
+  },
+];
+      
+        startQuiz();
+
+function startQuiz() {
+      let questions = originalQuestions.map((q) => ({ ...q })),
+    current = 0,
+    selected = Array(questions.length).fill(null),
+    favorites = [],
+    wrongQuestions = [],
+    correctCount = 0,
+    wrongCount = 0;
+      const el = (id) => document.getElementById(id);
+      el("totalCount").textContent = questions.length;
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#039;",
+            })[m],
+        );
+      }
+      function render() {
+        const q = questions[current];
+       el("favBtn").textContent =
+     favorites.includes(q.orig)
+        ? "⭐ Usuń z ulubionych"
+        : "☆ Dodaj do ulubionych";
+        el("counter").textContent =
+          `Pytanie ${current + 1} / ${questions.length}`;
+        el("scoreBox").textContent =
+          `Wynik: ${correctCount} dobrych, ${wrongCount} złych`;
+        el("bar").style.width = `${((current + 1) / questions.length) * 100}%`;
+        el("question").innerHTML = q.question
+    .replace(/: a\)/g, ":<br><br>a)")
+    .replace(/\. b\)/g, ".<br>b)")
+    .replace(/\. c\)/g, ".<br>c)")
+    .replace(/\. d\)/g, ".<br>d)");
+        el("answers").innerHTML = "";
+        el("feedback").className = "feedback";
+        el("feedback").textContent = "";
+        q.answers.forEach((ans, i) => {
+          const btn = document.createElement("button");
+          btn.className = "answer";
+          btn.innerHTML = `<b>${String.fromCharCode(65 + i)}.</b> ${escapeHtml(ans)}`;
+          btn.onclick = () => choose(i);
+          if (selected[current] !== null) {
+            btn.disabled = true;
+            if (i === q.correct) btn.classList.add("correct");
+            if (i === selected[current] && i !== q.correct)
+              btn.classList.add("wrong");
+          }
+          el("answers").appendChild(btn);
+        });
+        if (selected[current] !== null)
+          showFeedback(selected[current] === q.correct);
+        el("prevBtn").disabled = current === 0;
+        el("nextBtn").textContent =
+          current === questions.length - 1 ? "Koniec" : "Następne";
+        updateStats();
+      }
+      function choose(i) {
+        if (selected[current] !== null) return;
+        selected[current] = i;
+        if (i === questions[current].correct) correctCount++;
+        else wrongCount++;
+        render();
+      }
+      function showFeedback(ok) {
+        const f = el("feedback");
+        f.className = "feedback " + (ok ? "ok" : "bad");
+        f.textContent = ok ? "✅ Dobra odpowiedź!" : "❌ Zła odpowiedź!";
+      }
+      function updateStats() {
+        el("good").textContent = correctCount;
+        el("bad").textContent = wrongCount;
+        const done = correctCount + wrongCount;
+        el("percent").textContent = done
+          ? Math.round((correctCount / done) * 100) + "%"
+          : "0%";
+      }
+     el("favBtn").onclick = () => {
+    if (favorites.includes(questions[current].orig)) {
+        favorites = favorites.filter(i => i !== questions[current].orig);
+    } else {
+        favorites.push(questions[current].orig);
+    }
+
+    render();
+};
+
+el("showFavBtn").onclick = () => {
+
+    if (favorites.length === 0) {
+        alert("Nie masz jeszcze ulubionych pytań.");
+        return;
+    }
+el("showAllBtn").onclick = () => {
+    questions = originalQuestions.map(q => ({ ...q }));
+    selected = Array(questions.length).fill(null);
+    current = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    el("totalCount").textContent = questions.length;
+    render();
+};
+    questions = originalQuestions.filter(q =>
+        favorites.includes(q.orig)
+    );
+
+    selected = Array(questions.length).fill(null);
+    current = 0;
+    correctCount = 0;
+    wrongCount = 0;
+
+    render();
+};
+   el("nextBtn").onclick = () => {
+    if (current < questions.length - 1) {
+        current++;
+        render();
+    } else {
+        alert(`Koniec gry! Wynik: ${correctCount}/${questions.length}`);
+    }
+};
+      el("prevBtn").onclick = () => {
+        if (current > 0) {
+          current--;
+          render();
+        }
+      };
+      el("restartBtn").onclick = () => {
+        selected = Array(questions.length).fill(null);
+        correctCount = 0;
+        wrongCount = 0;
+        current = 0;
+        render();
+      };
+      el("shuffleBtn").onclick = () => {
+        for (let i = questions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [questions[i], questions[j]] = [questions[j], questions[i]];
+        }
+        selected = Array(questions.length).fill(null);
+        correctCount = 0;
+        wrongCount = 0;
+        current = 0;
+        render();
+      };
+      el("gotoBtn").onclick = () => {
+    const nr = parseInt(el("gotoQuestion").value);
+
+    if (!isNaN(nr) && nr >= 1 && nr <= questions.length) {
+        current = nr - 1;
+        render();
+    } else {
+        alert("Podaj numer od 1 do " + questions.length);
+    }
+};
+
+el("gotoQuestion").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        el("gotoBtn").click();
+    }
+});
+      render();
+      } 
+    </script>
+  </body>
+</html>
